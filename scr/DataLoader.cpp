@@ -1,11 +1,10 @@
 /*
  * DataLoader.cpp
- * Purpose: Reads buildings.txt, connections.txt, facilities.txt and
- *          departments.txt. Each record is checked (field count, empty
- *          fields, ID format, unknown references, duplicates). Bad records
- *          print a warning with file, line number and reason, then loading
- *          continues.
- * Author:  Patrick (Member B)
+ * Reads buildings.txt, connections.txt, facilities.txt and departments.txt.
+ * Every line gets checked (field count, empty fields, ID format, unknown
+ * buildings, duplicates). If a line is bad we print a warning with the
+ * file, line number and reason, then keep going.
+ * Author: Patrick (Member B)
  */
 
 #include "../include/DataLoader.h"
@@ -15,35 +14,39 @@
 
 namespace {
 
-// Splits a line on '|' and trims every field (keeps empty fields so the
-// caller can count them)
+// split a line on '|' and trim each piece
+// empty pieces are kept so the caller can count the fields
 std::vector<std::string> splitFields(const std::string& line) {
     std::vector<std::string> fields;
-    std::string current;
-    for (char c : line) {
-        if (c == '|') {
+    std::string current = "";
+    for (int i = 0; i < (int)line.size(); i++) {
+        if (line[i] == '|') {
             fields.push_back(Utils::trim(current));
-            current.clear();
+            current = "";
         } else {
-            current += c;
+            current += line[i];
         }
     }
-    fields.push_back(Utils::trim(current));
+    fields.push_back(Utils::trim(current));   // last field has no '|' after it
     return fields;
 }
 
-// True if any field is empty after trimming
+// true if any field is empty
 bool hasEmptyField(const std::vector<std::string>& fields) {
-    for (const std::string& f : fields) {
-        if (f.empty()) return true;
+    for (int i = 0; i < (int)fields.size(); i++) {
+        if (fields[i].empty()) {
+            return true;
+        }
     }
     return false;
 }
 
-// Strips a Windows '\r', trims, and reports whether the line should be skipped
-// (blank or comment). The cleaned text is returned through 'line'.
+// cleans up the line (removes the \r from Windows files, trims it)
+// returns true if the line is blank or a comment so we can skip it
 bool isSkippable(std::string& line) {
-    if (!line.empty() && line.back() == '\r') line.pop_back();
+    if (!line.empty() && line.back() == '\r') {
+        line.pop_back();
+    }
     line = Utils::trim(line);
     return line.empty() || line[0] == '#';
 }
@@ -56,11 +59,13 @@ void printSummary(const std::string& file, int accepted, int rejected) {
     std::cout << file << ": " << accepted << " accepted, " << rejected << " rejected";
 }
 
-// buildings.txt: one unique, nonempty name per line
+// buildings.txt has one building name per line
 void loadBuildings(const std::string& dir, CampusGraph& graph) {
     const std::string name = "buildings.txt";
     std::ifstream file(dir + name);
-    int accepted = 0, rejected = 0, lineNum = 0;
+    int accepted = 0;
+    int rejected = 0;
+    int lineNum = 0;
 
     if (!file.is_open()) {
         std::cout << "Error: could not open " << dir + name << ". Treating it as empty." << std::endl;
@@ -68,7 +73,9 @@ void loadBuildings(const std::string& dir, CampusGraph& graph) {
         std::string line;
         while (std::getline(file, line)) {
             lineNum++;
-            if (isSkippable(line)) continue;
+            if (isSkippable(line)) {
+                continue;
+            }
 
             if (line.find('|') != std::string::npos) {
                 rejected++;
@@ -85,11 +92,13 @@ void loadBuildings(const std::string& dir, CampusGraph& graph) {
     std::cout << std::endl;
 }
 
-// connections.txt: BuildingA|BuildingB
+// connections.txt format: BuildingA|BuildingB
 void loadConnections(const std::string& dir, CampusGraph& graph) {
     const std::string name = "connections.txt";
     std::ifstream file(dir + name);
-    int accepted = 0, rejected = 0, lineNum = 0;
+    int accepted = 0;
+    int rejected = 0;
+    int lineNum = 0;
 
     if (!file.is_open()) {
         std::cout << "Error: could not open " << dir + name << ". Treating it as empty." << std::endl;
@@ -97,7 +106,9 @@ void loadConnections(const std::string& dir, CampusGraph& graph) {
         std::string line;
         while (std::getline(file, line)) {
             lineNum++;
-            if (isSkippable(line)) continue;
+            if (isSkippable(line)) {
+                continue;
+            }
 
             std::vector<std::string> f = splitFields(line);
             std::string err;
@@ -120,12 +131,14 @@ void loadConnections(const std::string& dir, CampusGraph& graph) {
     std::cout << std::endl;
 }
 
-// facilities.txt: FacilityID|FacilityName|BuildingName|Category
+// facilities.txt format: FacilityID|FacilityName|BuildingName|Category
 void loadFacilities(const std::string& dir, CampusGraph& graph, HashTable& hashTable,
                     std::vector<Facility>& facilityList) {
     const std::string name = "facilities.txt";
     std::ifstream file(dir + name);
-    int accepted = 0, rejected = 0, lineNum = 0;
+    int accepted = 0;
+    int rejected = 0;
+    int lineNum = 0;
 
     if (!file.is_open()) {
         std::cout << "Error: could not open " << dir + name << ". Treating it as empty." << std::endl;
@@ -133,7 +146,9 @@ void loadFacilities(const std::string& dir, CampusGraph& graph, HashTable& hashT
         std::string line;
         while (std::getline(file, line)) {
             lineNum++;
-            if (isSkippable(line)) continue;
+            if (isSkippable(line)) {
+                continue;
+            }
 
             std::vector<std::string> f = splitFields(line);
             if (f.size() != 4) {
@@ -148,7 +163,7 @@ void loadFacilities(const std::string& dir, CampusGraph& graph, HashTable& hashT
                 continue;
             }
 
-            // Uppercase first so f004 is accepted, then check the format
+            // make the ID uppercase first so f004 still counts, then check the format
             std::string id = Utils::toUpper(f[0]);
             if (!Utils::isValidFacilityID(id)) {
                 rejected++;
@@ -182,11 +197,13 @@ void loadFacilities(const std::string& dir, CampusGraph& graph, HashTable& hashT
               << ", collisions " << hashTable.getCollisionsCount() << ")" << std::endl;
 }
 
-// departments.txt: DepartmentName|ParentName
+// departments.txt format: DepartmentName|ParentName
 void loadDepartments(const std::string& dir, DepartmentTree& deptTree) {
     const std::string name = "departments.txt";
     std::ifstream file(dir + name);
-    int accepted = 0, rejected = 0, lineNum = 0;
+    int accepted = 0;
+    int rejected = 0;
+    int lineNum = 0;
 
     if (!file.is_open()) {
         std::cout << "Error: could not open " << dir + name << ". Treating it as empty." << std::endl;
@@ -194,7 +211,9 @@ void loadDepartments(const std::string& dir, DepartmentTree& deptTree) {
         std::string line;
         while (std::getline(file, line)) {
             lineNum++;
-            if (isSkippable(line)) continue;
+            if (isSkippable(line)) {
+                continue;
+            }
 
             std::vector<std::string> f = splitFields(line);
             std::string err;
@@ -219,7 +238,8 @@ void loadDepartments(const std::string& dir, DepartmentTree& deptTree) {
 
 } // namespace
 
-// Loads the files in the required order: buildings, connections, facilities, departments
+// loads the files in the required order:
+// buildings, connections, facilities, departments
 void DataLoader::loadAllData(
     const std::string& dataDir,
     CampusGraph& graph,
@@ -227,6 +247,7 @@ void DataLoader::loadAllData(
     std::vector<Facility>& facilityList,
     DepartmentTree& deptTree
 ) {
+    // make sure the folder path ends with a slash
     std::string base = dataDir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') {
         base += '/';
