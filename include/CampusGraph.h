@@ -1,9 +1,9 @@
 /*
  * CampusGraph.h
- * Purpose: Undirected, unweighted graph of campus buildings stored as an
- *          adjacency list. Supports display, degree counts, BFS reachability,
- *          shortest path, and the connectivity report.
- * Author:  Patrick (Member B)
+ * Undirected, unweighted graph of campus buildings using an adjacency list.
+ * Has functions for displaying the graph, degree counts, BFS reachability,
+ * shortest path, and the connectivity report.
+ * Author: Patrick (Member B)
  */
 
 #ifndef CAMPUSGRAPH_H
@@ -14,21 +14,21 @@
 
 class CampusGraph {
 private:
-    std::vector<std::string> buildingNames;  // buildings.txt order
-    std::vector<std::vector<int>> adjList;   // adjList[i] = neighbor indices, insertion order
-    size_t totalConnections;                 // each undirected edge counted once
+    std::vector<std::string> buildingNames;  // same order as buildings.txt
+    std::vector<std::vector<int>> adjList;   // adjList[i] holds the neighbors of building i
+    size_t totalConnections;                 // each edge only counted once
 
-    // Returns index of a building (case-insensitive, trimmed) or -1 if unknown
+    // finds the index of a building (ignores case and extra spaces), -1 if not found
     int getBuildingIndex(const std::string& name) const;
 
 public:
     CampusGraph();
 
-    // Loading
+    // used when loading the files
     bool addBuilding(const std::string& name);
     bool addConnection(const std::string& b1, const std::string& b2, std::string& errorReason);
 
-    // Lookups used by the loader and menu
+    // lookups for the loader and the menu
     bool hasBuilding(const std::string& name) const;
     std::string getBuildingSpelling(const std::string& name) const;
 
@@ -45,4 +45,4 @@ public:
     size_t getConnectionCount() const { return totalConnections; }
 };
 
-#endif // CAMPUSGRAPH_H
+#endif
