@@ -10,10 +10,10 @@ struct HashNode {
     Facility facility;
     HashNode* next;
 
-    HashNode(const Facility& f) : facility(f), next(nullptr) {}
+    explicit HashNode(const Facility& f) : facility(f), next(nullptr) {}
 };
 
-// Made the custom hash table keyed by facility ID using Separate Chaining
+// Makes the custom hash table keyed by facility ID using Separate Chaining
 class HashTable {
 private:
     size_t capacity;
@@ -28,16 +28,16 @@ public:
     explicit HashTable(size_t cap = 11);
     ~HashTable();
 
-    // This inserts facility record and rejects duplicate IDs
+    // This part inserts facility record and rejects duplicate IDs
     bool insert(const Facility& facility);
 
     // The ID lookup using hash table
     Facility* search(const std::string& id) const;
 
-    // Case-insensitive duplicate check
+    // Case insensitive duplicate check
     bool contains(const std::string& id) const;
 
-    // Diagnostics
+    // This part is the diagnostics
     size_t getCapacity() const { return capacity; }
     size_t getEntriesCount() const { return entriesCount; }
     size_t getCollisionsCount() const { return collisionsCount; }
