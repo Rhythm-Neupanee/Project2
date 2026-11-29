@@ -1,3 +1,9 @@
+/*
+    *HashTable.cpp
+    *Purpose: Custom hash table with seperate chaining for O(1) average facility lookup
+    *Author: Marcos Guevara (Author A)
+*/
+
 #include "../include/HashTable.h"
 #include "../include/Utils.h"
 #include <iostream>
