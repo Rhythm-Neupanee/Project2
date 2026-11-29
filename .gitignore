@@ -1,4 +1,6 @@
 # Executable binaries
+app
+app.exe
 campus
 *.exe
 *.out
