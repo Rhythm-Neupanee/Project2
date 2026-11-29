@@ -14,13 +14,30 @@ Rhythm Neupane                    | Department General Tree, | Implemented Depar
                                   |                          | & repo administration.                 | code reviews.              | 1 PR merged            |
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Name & GitHub Handle              | Primary Focus            | Key Implementation Details             | Testing & Quality          | Repository Evidence    |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Marcos Guevara                    | Facilities, Custom Hash  | Built Facility struct, custom          | Hash table unit testing,   | 8 commits authored     |
+(GitHub: marcosg565)              | Table & Facility Reports | HashTable with Separate Chaining,      | collision fixture checks,  |                        |
+                                  |                          | name/category search & category report.| & name/category search QA. |                        |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Patrick Ezeli                     | Campus Graph, BFS,       | Implemented CampusGraph adjacency      | Graph adjacency testing,   |                        |
+(GitHub: classicm425-collab)      | Shortest Path & Loader   | list, BFS reachability, shortest path, | shortest-path tie tests,   |    4 commits authored  |
+                                  |                          | connectivity report & DataLoader.      | & malformed file tests.    |                        |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Rhythm Neupane                    | Department General Tree, | Implemented DepartmentTree, Utils,     | Traversal & stats testing, | Repository Owner;      |
+(GitHub: Rhythm-Neupanee)         | Traversals, Stats & UI   | preorder/postorder/level-order, tree   | EOF/line-input validation, | 12 commits authored;   |
+                                  |                          | statistics, menu loop & integration.   | & CELL build verification. |                        |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
 Detailed Summaries:
 
 Marcos Guevara (marcosg565):
-Facility record handling was done by Marcos along with implementation of custom hash table module. Marcos implemented the Facility struct, HashTable class using Separate Chaining method, string hashing, normalization of facility IDs and improved header guard, formatting and documentation.
+I worked on the Facility data model, the custom HashTable using polynomial hashing and separate chaining, and the FacilityAnalytics functions for searching facilities and generating category reports. During Final Integration, I also looked over Patrick's facility file parsing code and Rhythm's menu options for Integrations 1–4 and 16. I found and fixed a few bugs, including one in the category report where the category names were not keeping the capitalization from the first accepted record.
 
 Patrick Ezeli (classicm425-collab):
-Patrick developed the campus graph module and file loading engine. This includes developing the CampusGraph header and implementation using the adjacency list to analyze connectivity and degrees, as well as the DataLoader module to process data files for the campus.
+I worked on CampusGraph using an insertion-ordered adjacency list, along with DataLoader for file validation. I also implemented BFS reachability, shortest path finding, and connectivity analysis. Along the way, I reviewed Marcos's collision counting in the HashTable and Rhythm's parent and child pointer setup in DepartmentTree. I also found and fixed a bug that allowed duplicate connections between buildings, including connections in both directions and connections from a building to itself.
 
 Rhythm Neupane (Rhythm-Neupanee):
-Rhythm was in charge of department tree and utility functions. He defined the project layout and `.gitignore`, created string trimmer and validator utility functions in `Utils`, created the general department tree implementation (`DepartmentNode`, depth calculation, parent-child relationship, preorder traversal), fixed signature linker issues, and handled branch merging.
+I worked on the string processing functions, the DepartmentTree class, and the tree traversal methods, including pre-order, post-order, and level-order. I also added tree statistics and worked on the main menu for the program. During the integration process, I reviewed Patrick's shortest path implementation using parent tracking and Marcos's FacilityAnalytics output. I also found and fixed an issue in main.cpp where using cin with >> could cause problems when reading input. I changed it to use getline() and then stoi() to convert the input into an integer.
