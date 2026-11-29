@@ -1,3 +1,9 @@
+/*
+    *Facility.h
+    *Purpose: Defines the facility record and facility display, search and category reporting
+    *Author: Marcos Guevara (member A)
+*/
+
 #include "../include/Facility.h"
 #include "../include/Utils.h"
 #include <iomanip>
