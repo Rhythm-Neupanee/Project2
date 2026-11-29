@@ -1,9 +1,9 @@
 /*
  * DataLoader.h
- * Purpose: Loads the four campus data files (buildings, connections,
- *          facilities, departments) in the required order, validating each
- *          record and printing warnings and load summaries.
- * Author:  Patrick (Member B)
+ * Loads the four campus data files (buildings, connections, facilities,
+ * departments) in order. Checks each line and prints warnings and a
+ * summary for each file.
+ * Author: Patrick (Member B)
  */
 
 #ifndef DATALOADER_H
@@ -18,7 +18,7 @@
 
 class DataLoader {
 public:
-    // Loads all four files from dataDir into the given structures
+    // reads all four files from dataDir and fills in the structures we pass in
     static void loadAllData(
         const std::string& dataDir,
         CampusGraph& graph,
@@ -28,4 +28,4 @@ public:
     );
 };
 
-#endif // DATALOADER_H
+#endif
