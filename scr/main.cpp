@@ -3,86 +3,104 @@
 #include "../include/HashTable.h"
 #include "../include/DepartmentTree.h"
 #include "../include/DataLoader.h"
+#include "../include/Facility.h"
 #include <iostream>
-#include <limits>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
-// Displays the main menu.
+// Displays the 18-option Final Submission menu
 void displayMenu() {
     std::cout << "\n==========================================\n";
-    std::cout << "  Smart Campus Navigation & Analytics (M1)\n";
+    std::cout << "  Smart Campus Navigation & Analytics\n";
     std::cout << "==========================================\n";
     std::cout << "1. View all facilities\n";
     std::cout << "2. Search facility by ID\n";
-    std::cout << "3. View campus graph\n";
-    std::cout << "4. Display graph counts and degrees\n";
-    std::cout << "5. Find reachable buildings (BFS)\n";
-    std::cout << "6. Add department\n";
-    std::cout << "7. Search department\n";
-    std::cout << "8. Display department hierarchy\n";
-    std::cout << "9. Run preorder traversal\n";
-    std::cout << "10. Exit\n";
-    std::cout << "Enter your choice (1-10): ";
+    std::cout << "3. Search facility by name\n";
+    std::cout << "4. Search facility by category\n";
+    std::cout << "5. View campus graph\n";
+    std::cout << "6. Display graph counts and degrees\n";
+    std::cout << "7. Find reachable buildings (BFS)\n";
+    std::cout << "8. Find shortest path (BFS)\n";
+    std::cout << "9. Add department\n";
+    std::cout << "10. Search department\n";
+    std::cout << "11. Display department hierarchy\n";
+    std::cout << "12. Preorder traversal\n";
+    std::cout << "13. Postorder traversal\n";
+    std::cout << "14. Level-order traversal\n";
+    std::cout << "15. Department statistics\n";
+    std::cout << "16. Facility category report\n";
+    std::cout << "17. Graph connectivity report\n";
+    std::cout << "18. Exit\n";
+    std::cout << "Enter your choice (1-18): ";
 }
 
-//uses default data folder unless another directory is provided
+// Helper to read a complete line from std::cin; returns false if input closes (EOF)
+bool readLineSafe(std::string& outLine) {
+    if (!std::getline(std::cin, outLine)) {
+        std::cout << "\nInput closed. Exiting system. Goodbye!" << std::endl;
+        return false;
+    }
+    return true;
+}
+
 int main(int argc, char* argv[]) {
     std::string dataDir = "data/";
     if (argc > 1) {
         dataDir = argv[1];
     }
 
-    // This part creates data structures  used to store in and organize campus information
     CampusGraph graph;
     HashTable hashTable(11);
     std::vector<Facility> facilityList;
     DepartmentTree deptTree;
 
-    // Reads campus files and loads the information into data structures
     std::cout << "Loading campus data from directory: " << dataDir << "\n";
     DataLoader::loadAllData(dataDir, graph, hashTable, facilityList, deptTree);
 
-    int choice = 0;
-    // Shows the menu until user wants to exit
+    std::string rawInput;
     while (true) {
         displayMenu();
-        // Makes sure that the user enters a valid number 
-        if (!(std::cin >> choice)) {
+
+        if (!readLineSafe(rawInput)) {
+            break;
+        }
+
+        std::string cleanInput = Utils::trim(rawInput);
+        if (cleanInput.empty()) {
             std::cout << "Error: Invalid numeric input. Please enter a valid number." << std::endl;
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             continue;
         }
 
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        int choice = 0;
+        try {
+            size_t processedChars = 0;
+            choice = std::stoi(cleanInput, &processedChars);
+            if (processedChars != cleanInput.length()) {
+                std::cout << "Error: Invalid numeric input. Please enter a valid number." << std::endl;
+                continue;
+            }
+        } catch (const std::exception&) {
+            std::cout << "Error: Invalid numeric input. Please enter a valid number." << std::endl;
+            continue;
+        }
 
-        // ends the program when uses puts exit
-        if (choice == 10 || choice == 0) {
+        if (choice == 18 || choice == 0) {
             std::cout << "Exiting system. Goodbye!" << std::endl;
             break;
         }
 
         switch (choice) {
-
-            //shows all facilities that showed successfully
             case 1: {
-                if (facilityList.empty()) {
-                    std::cout << "No facilities available." << std::endl;
-                } else {
-                    std::cout << "\n--- All Accepted Facilities (" << facilityList.size() << " total) ---" << std::endl;
-                    for (const auto& f : facilityList) {
-                        std::cout << f.id << " | " << f.name << " | " << f.buildingName << " | " << f.category << std::endl;
-                    }
-                }
+                FacilityAnalytics::displayAllFacilities(facilityList);
                 break;
             }
-            // lets the user look up a facility by entering the id 
             case 2: {
                 std::cout << "Enter Facility ID: ";
                 std::string inputID;
-                std::getline(std::cin, inputID);
+                if (!readLineSafe(inputID)) return 0;
                 inputID = Utils::trim(inputID);
 
-              //checks that the ID follows the required format before searching 
                 if (!Utils::isValidFacilityID(inputID)) {
                     std::cout << "Invalid format: an ID is F followed by exactly three digits." << std::endl;
                 } else {
@@ -97,24 +115,34 @@ int main(int argc, char* argv[]) {
                 }
                 break;
             }
-            // displays the campus building and thier connections using an adjacency list
             case 3: {
+                std::cout << "Enter facility name: ";
+                std::string facName;
+                if (!readLineSafe(facName)) return 0;
+                FacilityAnalytics::searchByName(facilityList, facName);
+                break;
+            }
+            case 4: {
+                std::cout << "Enter category name: ";
+                std::string catName;
+                if (!readLineSafe(catName)) return 0;
+                FacilityAnalytics::searchByCategory(facilityList, catName);
+                break;
+            }
+            case 5: {
                 std::cout << "\n--- Campus Graph Adjacency List ---" << std::endl;
                 graph.displayGraph();
                 break;
             }
-            //shows the total graph information, also including the degree if each vertex
-            case 4: {
+            case 6: {
                 std::cout << "\n--- Graph Counts & Degrees ---" << std::endl;
                 graph.displayCountsAndDegrees();
                 break;
             }
-
-            // Uses bfs to find which buildings can be reached from a starting building 
-            case 5: {
+            case 7: {
                 std::cout << "Enter starting building: ";
                 std::string startB;
-                std::getline(std::cin, startB);
+                if (!readLineSafe(startB)) return 0;
                 startB = Utils::trim(startB);
                 if (startB.empty()) {
                     std::cout << "Error: Building name cannot be empty." << std::endl;
@@ -123,13 +151,33 @@ int main(int argc, char* argv[]) {
                 }
                 break;
             }
+            case 8: {
+                std::cout << "Enter starting building: ";
+                std::string startB;
+                if (!readLineSafe(startB)) return 0;
+                startB = Utils::trim(startB);
+                if (startB.empty()) {
+                    std::cout << "Error: Building name cannot be empty." << std::endl;
+                    break;
+                }
 
-            // Allows user to add a new department to the tree
-            case 6: {
+                std::cout << "Enter destination building: ";
+                std::string destB;
+                if (!readLineSafe(destB)) return 0;
+                destB = Utils::trim(destB);
+                if (destB.empty()) {
+                    std::cout << "Error: Building name cannot be empty." << std::endl;
+                    break;
+                }
+
+                graph.findShortestPath(startB, destB);
+                break;
+            }
+            case 9: {
                 if (deptTree.isEmpty()) {
                     std::cout << "Tree is empty. Enter root department name: ";
                     std::string rootName;
-                    std::getline(std::cin, rootName);
+                    if (!readLineSafe(rootName)) return 0;
                     rootName = Utils::trim(rootName);
                     std::string err;
                     if (!deptTree.addDepartment(rootName, "NONE", err)) {
@@ -140,28 +188,27 @@ int main(int argc, char* argv[]) {
                 } else {
                     std::cout << "Enter department name: ";
                     std::string deptName;
-                    std::getline(std::cin, deptName);
+                    if (!readLineSafe(deptName)) return 0;
                     deptName = Utils::trim(deptName);
 
                     std::cout << "Enter parent department name: ";
                     std::string parentName;
-                    std::getline(std::cin, parentName);
+                    if (!readLineSafe(parentName)) return 0;
                     parentName = Utils::trim(parentName);
 
                     std::string err;
                     if (!deptTree.addDepartment(deptName, parentName, err)) {
                         std::cout << "Error: " << err << std::endl;
-                    } else { //user needs to enter new department and parent
+                    } else {
                         std::cout << "Department '" << deptName << "' added successfully." << std::endl;
                     }
                 }
                 break;
             }
-            //searches the department tree for a department with the entered name
-            case 7: {
+            case 10: {
                 std::cout << "Enter department name: ";
                 std::string deptName;
-                std::getline(std::cin, deptName);
+                if (!readLineSafe(deptName)) return 0;
                 deptName = Utils::trim(deptName);
                 if (deptName.empty()) {
                     std::cout << "Error: Department name cannot be empty." << std::endl;
@@ -170,22 +217,42 @@ int main(int argc, char* argv[]) {
                 }
                 break;
             }
-
-            // Prints the department tree so the user can see how departments are organized
-            case 8: {
+            case 11: {
                 std::cout << "\n--- Department Hierarchy ---" << std::endl;
                 deptTree.displayHierarchy();
                 break;
             }
-            // shows the department tree in preorder
-            case 9: {
+            case 12: {
                 std::cout << "\n--- Preorder Traversal Sequence ---" << std::endl;
                 deptTree.displayPreorder();
                 break;
             }
-            // Handles the number that isnt one of the available menu options
+            case 13: {
+                std::cout << "\n--- Postorder Traversal Sequence ---" << std::endl;
+                deptTree.displayPostorder();
+                break;
+            }
+            case 14: {
+                std::cout << "\n--- Level-Order Traversal Sequence ---" << std::endl;
+                deptTree.displayLevelOrder();
+                break;
+            }
+            case 15: {
+                std::cout << "\n--- Department Statistics ---" << std::endl;
+                deptTree.displayStatistics();
+                break;
+            }
+            case 16: {
+                FacilityAnalytics::displayCategoryReport(facilityList);
+                break;
+            }
+            case 17: {
+                std::cout << "\n--- Graph Connectivity Report ---" << std::endl;
+                graph.displayConnectivityReport();
+                break;
+            }
             default:
-                std::cout << "Invalid choice. Please enter a number between 1 and 10." << std::endl;
+                std::cout << "Invalid choice. Please enter a number between 1 and 18." << std::endl;
                 break;
         }
     }
