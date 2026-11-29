@@ -20,7 +20,7 @@ HashTable::~HashTable() {
     }
 }
 
-// uses the characters in the ID to cal culate which bucket it goes in
+// uses the characters in the ID to calculate which bucket it goes in
 size_t HashTable::hashFunction(const std::string& key) const {
     size_t hash = 0;
     for (char c : key) {
@@ -28,7 +28,7 @@ size_t HashTable::hashFunction(const std::string& key) const {
     }
     return hash;
 }
-// chechks if a facility with the ID is already in the table
+// checks if a facility with the ID is already in the table
 bool HashTable::contains(const std::string& id) const {
     std::string normID = Utils::toUpper(Utils::trim(id));
     size_t index = hashFunction(normID);
@@ -53,7 +53,7 @@ bool HashTable::insert(const Facility& facility) {
     HashNode* newNode = new HashNode(facility);
     newNode->facility.id = normID;
 
-    // keeps track if theres any collisions when I bucket already has something in it
+    // keeps track if there is any collisions when I bucket already has something in it
     if (buckets[index] != nullptr) {
         collisionsCount++; 
     }
@@ -76,6 +76,6 @@ Facility* HashTable::search(const std::string& id) const {
         }
         current = current->next;
     }
-    // returns nullptr if no matching facility was found
+    // this returns nullptr if no matching facility was found
     return nullptr;
 }
