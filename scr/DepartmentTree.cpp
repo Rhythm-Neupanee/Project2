@@ -54,6 +54,12 @@ bool DepartmentTree::addDepartment(const std::string& deptName, const std::strin
 
     //for empty tree, create the first department as root.
     if (root == nullptr) {
+        std::string cleanParent = Utils::trim(parentName); //remove spaces.
+        //make sure that the first department has NONE as parent.
+        if (!Utils::equalsIgnoreCase(cleanParent, "NONE")) {
+            errorMsg = "First department must have NONE as parent.";
+            return false;
+        }
         root = new DepartmentNode(cleanName, nullptr);
         return true;
     }
