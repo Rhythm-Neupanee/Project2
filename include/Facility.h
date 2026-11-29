@@ -4,8 +4,6 @@
     *Author: Marcos Guevara (member A)
 */
 
-
-
 #ifndef FACILITY_H
 #define FACILITY_H
 
