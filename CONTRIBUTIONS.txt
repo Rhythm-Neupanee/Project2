@@ -1,16 +1,16 @@
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 Name & GitHub Handle              | Primary Focus            | Key Implementation Details             | Testing & Quality          | Repository Evidence    |
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
-Marcos Guevara                    | Facilities & Custom      | Built Facility struct and custom       | Hash table unit testing,   | 8 commits authored     |
+Marcos Guevara                    | Facilities & Custom      | Built Facility struct and custom       | Hash table unit testing,   | 10 commits authored     |
 (GitHub: marcosg565)              | Hash Table               | HashTable with Separate Chaining.      | duplicate key verification,|                        |
                                   |                          | Refactored code structure & comments.  | & header guard checks.     |                        |
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
-Patrick Ezeli                     | Campus Graph & Data      | Implemented CampusGraph with           | Graph adjacency testing,   | 4 commits authored     |
+Patrick Ezeli                     | Campus Graph & Data      | Implemented CampusGraph with           | Graph adjacency testing,   | 10 commits authored     |
 (GitHub: classicm425-collab)      | Loader                   | adjacency list & DataLoader engine     | degree validation, & multi-|                        |
                                   |                          | for file processing.                   | file loading verification. |                        |
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 Rhythm Neupane                    | Department General Tree, | Implemented DepartmentTree, Utils      | Tree traversal tests,      | Repository Owner;      |
-(GitHub: Rhythm-Neupanee)         | Utils, & Integration     | helper logic, root/parent linkages,    | linker error fixes, & PR   | 12 commits authored;   |
+(GitHub: Rhythm-Neupanee)         | Utils, & Integration     | helper logic, root/parent linkages,    | linker error fixes, & PR   | 15 commits authored;   |
                                   |                          | & repo administration.                 | code reviews.              | 1 PR merged            |
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
