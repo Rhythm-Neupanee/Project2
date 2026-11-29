@@ -1,3 +1,9 @@
+/*
+    *HashTable.h
+    *Purpose: Custom hash table with seperate chaining for O(1) average facility lookup
+    *Author: Marcos Guevara (Author A)
+*/
+
 #ifndef HASHTABLE_H
 #define HASHTABLE_H
 
