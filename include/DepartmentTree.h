@@ -40,6 +40,13 @@ private:
     // prints departments in preorder traversal.
     static void printPreorderRecursive(const DepartmentNode* current, bool& first);
 
+    // prints department in postorder.
+    static void printPostorderRecursive(const DepartmentNode* current, bool& first);
+
+    static int countNodes(const DepartmentNode* current);   //count nodes
+    static int countLeaves(const DepartmentNode* current);  //counts leaves
+    static int getHeight(const DepartmentNode* current);    //counts height
+
 public:
     DepartmentTree();  //create an empty department tree.
     ~DepartmentTree(); //destroys the tree.
@@ -51,6 +58,11 @@ public:
     void searchDepartment(const std::string& name) const; //search and display the info of department by name.
     void displayHierarchy() const;       // display the complete department hierarchy.
     void displayPreorder() const;    // Displays all departments using preorder traversal.
+    void displayPostorder() const;  // display all department using postorder.
+    void displayLevelOrder() const;  // display all department using level order.
+
+    // Displays total departments, leaf count, and tree height
+    void displayStatistics() const;
 
     bool isEmpty() const {              //check whether the tree is empty.
         return root == nullptr;
