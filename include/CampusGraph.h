@@ -1,8 +1,7 @@
 /*
  * CampusGraph.h
- * Undirected, unweighted graph of campus buildings using an adjacency list.
- * Has functions for displaying the graph, degree counts, BFS reachability,
- * shortest path, and the connectivity report.
+ * Graph of campus buildings (undirected, no weights) stored as an
+ * adjacency list.
  * Author: Patrick (Member B)
  */
 
@@ -14,30 +13,29 @@
 
 class CampusGraph {
 private:
-    std::vector<std::string> buildingNames;  // same order as buildings.txt
-    std::vector<std::vector<int>> adjList;   // adjList[i] holds the neighbors of building i
-    size_t totalConnections;                 // each edge only counted once
+    std::vector<std::string> buildingNames;  // in the same order as buildings.txt
+    std::vector<std::vector<int>> adjList;   // adjList[i] = neighbors of building i
+    size_t totalConnections;                 // each edge counted once
 
-    // finds the index of a building (ignores case and extra spaces), -1 if not found
+    // returns the index of a building, or -1 if it isn't there
+    // (ignores case and extra spaces)
     int getBuildingIndex(const std::string& name) const;
 
 public:
     CampusGraph();
 
-    // used when loading the files
+    // for loading the files
     bool addBuilding(const std::string& name);
     bool addConnection(const std::string& b1, const std::string& b2, std::string& errorReason);
 
-    // lookups for the loader and the menu
+    // for the loader and menu
     bool hasBuilding(const std::string& name) const;
     std::string getBuildingSpelling(const std::string& name) const;
 
-    // Milestone 1
+    // display and search functions
     void displayGraph() const;
     void displayCountsAndDegrees() const;
     void findReachableBFS(const std::string& startName) const;
-
-    // Final
     void findShortestPath(const std::string& startName, const std::string& destName) const;
     void displayConnectivityReport() const;
 
