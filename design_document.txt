@@ -17,7 +17,7 @@ Smart Campus Navigation and Facility Analytics System
 - Justification: Adjacency list requires O(V + E) memory based on the number of pathways in the campus graph and maintains the order in which adjacent buildings are added to provide deterministic traversal and tie-breaking order. For an undirected graph, each edge increases the count of connections of both buildings.
 
 3. BFS: REACHABILITY AND SHORTEST PATH
-- Reachability: BFS uses a std::queue<int> object, a visited vector of bool type, and a distance vector. Buildings get added to the queue as they get dequeued.
+- Reachability: BFS uses a std::queue<int> object, a visited vector of bool type, and a distance vector. Buildings are marked visited and enqueued when discovered from the current front vertex, setting distance[v] = distance[u] + 1.
 - Shortest path: Runs BFS from the starting node and saves information about each building's parent node when it gets added to the queue to calculate the path once the destination is found.
 
 4. Department Tree & Traversals
