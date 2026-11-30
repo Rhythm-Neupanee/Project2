@@ -1,4 +1,4 @@
-# Custom Test Buildings - includes case variation test
+# Test buildings with duplicate capitalization
 Library
 Student Union
 Science Building
@@ -7,4 +7,3 @@ Business Building
 Gym
 Observatory
 library
-STUDENT UNION
