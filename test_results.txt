@@ -1,97 +1,123 @@
 ==================================================
-CSCE 2110 Project 2 - Milestone 1
-Test Results
+        CSCE 2110 Project 2 - Final Submission
+               Test Results
 ==================================================
 
-Test 1: File Loading & Parsing
-Tested: blank lines, comments (#), spaces, and fields that were out of order.
+Test 1: File Loading & Parsing [M1]
+Description: Tested blank lines, comments (#), spaces, and fields that were out of order.
 Input: the files in the data/ folder.
-Comments and blank lines were skipped while bad lines were printed giving the line number and a warning message.
+Expected: skip comments and blank lines, load valid lines, and print a warning with line numbers for bad lines.
+Actual: Comments and blank lines were skipped while bad lines were printed giving the line number and a warning message (7 buildings, 6 connections, 10 facilities, and 7 departments loaded).
 Result: PASS
 
-Test 2: Missing File
-What I tested: what happens when one of the input files is missing.
+Test 2: Missing File [M1]
+Description: what happens when one of the input files is missing.
 Input: data folder with no connections.txt.
-Result: Printed “Error opening file: data/connections.txt. Treating as empty.” (This is expected behavior according to specification). The other test cases loaded fine and brought up the menu.
+Expected: print an error for connections.txt, treat it as empty, and load the rest.
+Actual: Printed "Error: could not open data/connections.txt. Treating it as empty." The other test cases loaded fine and brought up the menu.
 Result: PASS
 
-Test 3: Duplicates With Different Capitalization
-Duplicated building name and facility ID with different cases.
+Test 3: Duplicates With Different Capitalization [M1]
+Description: Duplicated building name and facility ID with different cases.
 Input: buildings.txt ("Library", "library"), facilities.txt ("F001", "f001").
-Result: Again two duplicate warnings were found, this time for line 9 of the buildings.txt and line 17 of the facilities.txt. The first respective record has been kept.
+Expected: reject the second duplicate record with a warning and keep the first one.
+Actual: Again two duplicate warnings were found, this time for line 9 of the buildings.txt and line 17 of the facilities.txt. The first respective record has been kept.
 Result: PASS
 
-Test 4: Unknown References and Connection Problems
-Test unknown references and connection problems (duplicate, reversed etc.): unknown building names in connections and facilities tables, unknown parent department in departments table.
-Run the program on the test data in the folder testdata/ using input files that contain unknown references (e.g. unknown buildings in connections and in facilities, duplicate or reversed connections, unknown department parents), and report the line numbers of all such references.
+Test 4: Unknown References and Connection Problems [M1]
+Description: Test unknown references and connection problems (duplicate, reversed etc.): unknown building names in connections and facilities tables, unknown parent department in departments table.
+Input: ./app testdata/ (using input files with unknown buildings in connections and facilities, duplicate or reversed connections, and unknown department parents)
 Expected: a warning with the line number for each problem, and the bad lines skipped.
 Actual: Every reference to unknown buildings, duplicate or reversed connections and unknown department parents was caught, skipped and a warning was issued for the appropriate line.
 Result: PASS
 
-Test 5: Facility ID Search (Hash Table)
-TEST 5: Facility ID Search (Hash Table)
-Input: "F004", "f004", "004", "F999"
-Expected:
-- F004 -> shows the Computer Lab A record.
-- f004 -> gets changed to F004 and shows the same record.
-- 004 -> invalid ID format message (needs F + 3 digits).
-- F999 -> records ID as valid but not found.
-Actual: All 4 searches gave the expected output.
+Test 5: Empty Files, Empty Required Fields, Self-Connections & Duplicate Departments [Final]
+Description: Tested empty files, empty required fields, self-connections ("Library|Library"), and duplicate department names differing by case ("computer science").
+Input: emptydata/ files and testdata/ (connections.txt:8, departments.txt:6, and a line with a blank field).
+Expected: empty files load 0 records without crashing; blank fields, self-connections, and duplicate departments get skipped with warnings.
+Actual: Empty files handled cleanly (0 accepted, 0 rejected); warnings printed for empty fields, self-connection, and duplicate department.
 Result: PASS
 
-Test 6: Hash Collisions and Duplicate Keys (HASH-7)
-Tested collision counting with table of capacity 11 and duplicate key (F001) insertion.
-Input: testdata/facilities.txt loaded into a capacity 11 table, then tried inserting F001 again.
-Result: 3 collisions were counted while loading the data into the hash table of capacity 11. The next attempt to insert a duplicate F001 record was rejected and the number of collisions remained at 3.
+Test 6: Windows Line Endings (\r), Extra Whitespace, Lowercase File ID & '#' Inside Name [Final]
+Description: Tested CRLF line endings, outer whitespace, lowercase ID "f004" in file, and '#' inside facility name "Room #5".
+Input: testdata/ files containing \r\n endings, "f004|Computer Lab A|...", and "F009|Room #5|Science Building|Classroom".
+Expected: trim \r and spaces, normalize f004 to F004, and keep # inside Room #5.
+Actual: All records accepted and searchable as F004 and "Room #5".
 Result: PASS
 
-Test 7: Graph Counts and Degrees
-TEST 7: Check the number of buildings, the total number of connections and the degree of each object in the Graph.
-Input: sample data with 7 buildings and 6 connections.
-Actual Outcomes for Test 7 were as expected.
+Test 7: Facility ID Search (Custom Hash Table) [M1]
+Description: Tested exact uppercase ID search, lowercase input, invalid ID format, and missing ID.
+Input: Menu Option 2 -> "F004", "f004", "004", "F999"
+Expected: F004 and f004 find Computer Lab A, 004 gives format error, F999 gives not found message.
+Actual: All 4 search tests produced expected outputs and proper normalized ID lookups ("Not found: no facility with ID F999").
 Result: PASS
 
-Test 8: BFS Reachability (Connected and Isolated Buildings)
-BFS (then length and other info) from a “connected” building and an “isolated” building.
-Input: starting building = "Library", then "Observatory".
-Result: The BFS preorder travels through the edges of the graph in exactly the same order in which the edges where added (i.e. connections made).
+Test 8: Hash Collision & Duplicate Key Test [M1]
+Description: Checked the hash collision report on the table with a size of 11 and confirmed that duplicate key doesn’t effect collisions count.
+Input: ./app testdata/
+Expected: Count the collisions on the inserts into the nonempty buckets, and not to increment the collision count upon rejecting the duplicate F001.
+Actual: facilities.txt: 12 accepted, 1 rejected (hash capacity 11, entries 12, collisions 2)
 Result: PASS
 
-Test 9: BFS With Unknown Starting Building
-Test 9: BFS With Unknown Starting Building.
-Input: starting building = "Unknown Building"
-Result: Printed "Error: Unknown starting building 'Unknown Building'."
+Test 9: Facility Complete-Name & Complete-Category Searches [Final]
+Description: Tested for duplicate facility names like “Room 101,” case insensitive category search like “computer lab” and queries which had no matching results.
+Input: Menu Option 3 ("Room 101", "Missing Room") and Menu Option 4 ("computer lab", "Swimming Pool")
+Expected: Room 101 should return F005 and F007 (Matches: 2), computer lab returns F004 and F006 (Matches: 2), and missing searches should print Matches: 0.
+Actual: All the matches were printed in order and also provided with the count of matches while unmatched searches displayed Matches: 0.
 Result: PASS
 
-Test 10: Department Tree Search and Preorder
-Test 9: Search for root, child, unknown department, preorder all departments.
-Input: searched “University”, “Computer Science”, “Fake Dept”, then ran preorder (Menu 9).
-Expected: Search reports the name of the searched for department, parent of that department, number of direct child departments, and the depth of that department. Preorder prints everything out in one line.
-Result for search info: as expected. Result for preorder traversal: University -> College of Engineering -> Computer Science -> Electrical Engineering -> College of Science -> Mathematics -> Physics.
+Test 10: Graph Counts and Degree Verification [M1]
+Purpose: Verify that number of buildings, connections and degree of each building in the graph was accurate.
+Inputs: Menu Option 6 with sample data which contains 7 buildings, and 6 connections.
+Expected Outputs: Total buildings are equal to 7; total connections are equal to 6; degree of the 'Student Union' building is 3, 'Observatory' building is 0; the rest of the buildings have degrees of 1 or 2 respectively.
+Actual Outputs: Printed the total number of buildings: 7, total number of connections: 6, along with the correct degree of all the buildings in the graph.
+Conclusion: PASSED.
+
+Test 11: BFS Reachability [M1]
+Purpose: Validate that BFS was able to identify reachability from a connected building, an isolated building, and an unknown building.
+Inputs: 'Library', 'Observatory', 'Unknown Building' in the 'Menu Option 7' section.
+Expected Outputs: The BFS algorithm from the 'Library' building will identify 6 of 7 other reachable buildings; 'Observatory' will reach itself only (1 out of 7 total buildings); and using the 'Unknown Building' will trigger an error.
+Actual Outputs: BFS from 'Library' identified 6 of 7 buildings, BFS from 'Observatory' identified 1 of 7, and 'Unknown Building' triggered an error.
+Conclusion: PASSED.
+
+Test 12: BFS Shortest Path and Tie Breaking [Final]
+Description: This test verifies shortest path for multi-hop path, tie-breaking for Library -> Gym and sample testdata and custom testdata, same building as start/destination, disconnected buildings, and an unknown building.
+Input: Menu option 8: ("Library" -> "Engineering Building"), ("Library" -> "Gym"), ("Library" -> "Library"), ("Library" -> "Observatory"), ("Fake" -> "Library").
+Expected: multi-hop gives three connections, Library -> Gym uses Student Union (two connections), same building gives zero, Observatory gives no-path, and Fake gives error.
+Actual: The paths, tie breaks, number of connections, and error or no path message matched the expected result.
 Result: PASS
 
-Test 11: Add Department
-For this test I first added a root to an empty tree. Then I added a child under the “parent” for that root.
-Add the root department of an empty tree to the tree, then add the child department “College of Engineering” under the parent department “University” of the tree.
-Result: The root department “University” was successfully added to the empty tree, followed by the child department “College of Engineering”.
+Test 13: Department Tree Add, Search & Preorder Traversal [M1]
+Description: Tested empty tree root creation without parent prompt, adding child under existing parent, unknown parent/duplicate errors, search metrics, and preorder traversal.
+Input: Menu Options 9, 10, 11, and 12 on sample and empty trees.
+Expected: empty tree adds root without asking for parent, bad parent/duplicate fails, search shows parent/children/depth, hierarchy indents 4 spaces per level, and preorder prints one line.
+Actual: All operations, hierarchy indentation, preorder output, and error validations succeeded.
 Result: PASS
 
-Test 12: Add Department Errors
-Adding a department with an unknown parent as well as trying to add a duplicate name.
-Input: added “Robotics” under “Fake College” and a duplicate “Mathematics” under “College of Science”.
-Result: Each one printed an error message for that search, and left the tree unchanged in all cases.
+Test 14: Post-order, Level-order & Department Statistics [Final]
+Description: Post-order traversal, level-order traversal and statistics on the empty, root-only and sample trees were tested.
+Input: Menu Options 13, 14 and 15 on the emptydata/, root-only tree and data/
+Expected: post-order and level-order visit siblings in insertion order; stats print (0, 0, N/A) when empty, (1, 1, 0) for root-only, and (7, 4, 2) for data/.
+Actual: All traversals and statistics matched the expected outputs.
 Result: PASS
 
-Test 13: Menu With Bad Input
-Test Menu input that isn’t numbers. The test is typing letters, entering numbers out of range, or entering nothing at the numeric prompts.
-Input: "abc", "-5", "99", just pressing enter
-Expected: an error message that says what went wrong.
-Actual: Printed "Error: Invalid numeric input. Please enter a valid number."
+Test 15: Facility Category Report & Graph Connectivity Report [Final]
+Description: Checked category report when facility categories differed in capitalization and when facilities were empty, and graph connectivity report with an isolated building and a tie for highest degree.
+Input: Menu Options 16 and 17 on the data/, testdata/, and emptydata/.
+Expected: category report groups by case keeping first spelling and shows Total: 0 when empty without dividing by zero; connectivity report lists totals, all tied highest-degree buildings, isolated buildings, and components.
+Actual: Both reports produced the expected results across all three folders without dividing by zero.
 Result: PASS
 
-Test 14: Spaces in User Input
-Test the search for building and department with spaces in their names.
-Input: searched building "Student Union" and department "College of Science".
-Expected: spaces are kept and the right item is found.
-Actual: Both multi-word searches found the right records.
+Test 16: Full-Line Menu Input Validation, Spaces & EOF Exit [M1 / Final]  
+Description: Verified the behavior of the application with invalid input (such as those consisting of only numerics followed by other characters ("3x"), blank lines, numeric inputs that went beyond the valid range ("99"), multi-word search terms like "Student Union", Option 0, and the EOF).  
+Input: “3x”, “”, “99”, “Student Union”, Option 0, and the EOF input stream.  
+Expected: All invalid inputs should display an error and show the menu again; searches with spaces should function and Exit using Option 0 or EOF.  
+Actual: Handling invalid input and exiting using Option 0 and EOF worked flawlessly.  
+Result: PASS
+
+Test 17: Linux GCC Compilation & Memory Check  
+Description: Verified the ability of the application to be compiled and executed properly using the GCC compiler.  
+Input: make clean && make && ./app  
+Expected: There should be no compilation errors and the memory cleanup (frees the nodes on the heap).  
+Actual: Compilation is clean and ran the application without leaks and successfully ran all test cases.  
 Result: PASS
