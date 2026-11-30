@@ -2,11 +2,11 @@
 CXX = g++
 CXXFLAGS = -std=c++11 -Iinclude
 
-# Build the executable only (Standard for UNT CSE CELL grading)
+# Build the executable only
 all:
 	$(CXX) $(CXXFLAGS) scr/*.cpp -o app
 
-# Optional target to build and run manually
+# target to build and run manually
 run: all
 	./app
 
