@@ -1,7 +1,12 @@
 # Smart Campus Navigation and Facility Analytics System
 
-## Project Overview
-This application is a C++ menu driven interactive program which will help maintain campus facilities, study connectivity of buildings on campus through the concept of graphs, find reachability by performing Breadth First Search (BFS) and navigate the hierarchical structure of academic departments through a general tree. The application takes input from specially formatted text files and includes a custom hash table for string keys for quick search of facilities, undirected graph and a general tree.
+**Team Members:**
+* Marcos Guevara (Member A) - Facility struct, custom hash table, facility searches, category report
+* Patrick Ezeli (Member B) - Campus graph, BFS reachability, shortest path, connectivity report, data loader
+* Rhythm Neupane (Member C) - Department general tree, tree traversals, tree stats, string/ID helpers
+
+## Purpose
+This application takes inputs from four campus-related text files named `buildings.txt`, `connections.txt`, `facilities.txt` and `departments.txt`. The user is provided with a terminal-based menu of 18 options. You can search facilities based on their ID, name or category, see connection details between buildings, find buildings that are reachable or shortest paths via BFS, traverse the academic department tree, and generate reports.
 
 ## Folder Structure
 ```text
@@ -18,6 +23,7 @@ Project2/
 ├── scr/                     # Source files (.cpp)
 │   ├── main.cpp             # Entry point & interactive CLI menu
 │   ├── Utils.cpp
+│   ├── Facility.cpp
 │   ├── HashTable.cpp
 │   ├── CampusGraph.cpp
 │   ├── DepartmentTree.cpp
@@ -38,43 +44,40 @@ Project2/
 └── README.md                # System overview and build instructions
 ```
 
-## Data Structures Used
-* **Custom String Hash Table**: We created our own hash table that stores facilities by their uppercase ID (e.g., F001). The hashing function uses a polynomial rolling string algorithm with separate chaining and linked lists for collisions.
-* **Custom Undirected Graph**: Implemented through adjacency list in std::vector<std::vector<int>>, in which campus buildings are vertices and walkways form unweighted edges. This structure maintains the original sequence in which connections are loaded from the file in order to traverse neighbors in that order.
-* **Breadth-First Search (BFS)**: Uses regular std::queue along with bool array that stores vertices’ visited status in order to search for all reachable buildings from some starting vertex. All vertices are marked visited right after enqueuing them for correct order and distances.
-* **Custom General Tree**: Used in case of academic departments tree. Every DepartmentNode includes a parent pointer and a dynamic std::vector<DepartmentNode*> of children pointers in order to enable each department having an unlimited amount of sub-departments.
-* **std::vector**: Regular vector container used throughout the program for managing adjacency list of graph, pointers of children in trees and the final list of accepted facilities records.
-
 ## Execution Instructions
-1. Open your terminal and navigate to the project root directory:
-   ```bash
-   cd Project2
-   ```
+Compile the application on a UNT CSE CELL machine (or other Linux system with `g++`) as follows:
+```bash
+make clean && make
+```
 
-2. Build and run the executable automatically using `make`:
-   ```bash
-   make run
-   ```
-   *(Compiles all source files in `scr/` into `app` and automatically launches the executable)*
+Alternatively, you can use the following command to compile the application directly (without using `make`):
+```bash
+g++ -std=c++11 -Wall -Wextra -Iinclude scr/*.cpp -o app
+```
 
+Run the application using the default `data/` folder:
+```bash
+./app
+```
 
-3. Manual compilation (optional alternative):
-   ```bash
-   g++ -std=c++11 -Iinclude scr/*.cpp -o app
-   ./app
-   ```
+Run the application using a custom folder of test inputs:
+```bash
+./app testdata/
+```
 
-4. Run the executable with an optional custom data directory:
-   ```bash
-   ./app testdata/
-   ```
-   *(Or on Windows: `.\app.exe testdata/`)*
+## Module
+- **Utils (`Utils.h`, `Utils.cpp`)**: Trims spaces, tabs, and `\r`, provides case-insensitive string comparison, conversion to upper-case and checks whether facility ID is in the format 'F' + 3 digits.
+- **DataLoader (`DataLoader.h`, `DataLoader.cpp`)**: Reads and processes the four text files one by one in sequence, skips empty lines and '#' comments, prints warnings with line number for invalid lines, and reports load statistics.
+- **Facility (`Facility.h`, `Facility.cpp`)**: Provides the `Facility` struct and facilities related operations like viewing all facilities, searching by name or category, and displaying the category percentage report.
+- **HashTable (`HashTable.h`, `HashTable.cpp`)**: Custom built hash table, which uses the facility ID as the key.
+- **CampusGraph (`CampusGraph.h`, `CampusGraph.cpp`)**: An undirected graph representing the campus buildings, which allows adjacency list display, degree of nodes, BFS traversal to find if node is reachable or shortest distance between two buildings and the connectivity report.
+- **DepartmentTree (`DepartmentTree.h`, `DepartmentTree.cpp`)**: General n-ary tree for department hierarchy allowing insertion, searching, and displaying department hierarchy, pre-order and post-order, level order traversals along with the statistics of the tree.
+- **main.cpp**: Loads the data directory at startup and provides 18 option user menu.
 
-
-5. Clean build files:
-   ```bash
-   make clean
-   ```
+## Hash Function, Collisions & Graph Design
+* **Hash Function:** First we trim the facility ID and upper case all letters (so the ID F004 or f004 both map to the same slot). Then we loop through each character c in the normalized ID doing the calculation (hash * 31 + static_cast<unsigned char>(c)) % capacity using a default capacity of 11.
+* **Collision Strategy:** We have implemented separate chaining using an array (vector) of HashNode* linked lists to allow for an unlimited number of facilities. Each time a newly accepted facility is inserted into a bucket that already contains a node, we increment the collision counter. Duplicate rejected facilities do not contribute to the total number of collisions.
+* **Graph Representation:** Campus buildings and walkways are stored in the form of an unsorted, undirected, unweighted adjacency list, (buildingNames and adjList). The order of the buildings and their neighbors in the list is in the order in which the lists were read (not sorted), allowing for BFS traversal order and shortest-path tie-breaking to remain predictable.
 
 ## Input File Format
 The application will load information about the campus from four different text files that reside in the designated data folder. Any comments (# symbols), empty lines, and Windows-style line breaks (\r) will be automatically removed.
