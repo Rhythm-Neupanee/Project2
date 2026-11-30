@@ -1,42 +1,36 @@
-DESIGN DOCUMENT - MILESTONE 1 
+DESIGN DOCUMENT - FINAL SUBMISSION
 
-1. CUSTOM ID HASH TABLE 
+Smart Campus Navigation and Facility Analytics System
 
- The hash function uses a custom hash table to store in and organize facility IDs. Before an ID is added, it is cleaned up by being taken off extra spaces and changing all the letters uppercase. 
+1. CUSTOM ID HASH TABLE
+- Representation & Normalization: Facility records have indices built using the normalized (capitalized) Facility ID (e.g., "f004" is normalized to "F004") after removing all leading and trailing white spaces.
+- Hash Function Formula:
+	index = (sum_{i=0}^{n-1} ASCII(key[i]) * 31^(n - 1 - i)) % Capacity
+  	Computed iteratively left-to-right via Horner's method:
+  	hash = (hash * 31 + static_cast<unsigned char>(c)) % capacity
+- Collision Resolution Strategy: Collision resolution is handled with separate chaining where each bucket has singly linked list of HashNode*. Separate chaining allows dynamic expansion and prevents arbitrary capacity constraints to the number of facilities supported.
+- Collisions Counted Only When: A facility record with an accepted, unique facility ID hashes into a bucket already containing some HashNode*. Invalid or duplicate IDs are disregarded and do not count as a collision.
+- Table Capacity & Overflow Handling: Table capacity is set to the initial number of buckets (11 buckets (prime number) via the constructor parameter). The separate chaining dynamically expands buckets without overflow. Duplicate facility IDs are rejected on a case-insensitive manner, but the original facility record will still be maintained.
 
-- Collision Handling: Separate chaining is used to handle collisions. Each bucket contains its own link list that can grow whenever multiple IDs are assigned to the same bucket 
+2. CAMPUS GRAPH
+- Representation: Adjacency list with std::vector<std::string> used to collect campus building names and std::vector<std::vector<int>> used to contain indices for the adjacent buildings.
+- Justification: Adjacency list requires O(V + E) memory based on the number of pathways in the campus graph and maintains the order in which adjacent buildings are added to provide deterministic traversal and tie-breaking order. For an undirected graph, each edge increases the count of connections of both buildings.
 
-- Collision Definition: A collision happens when a new valid facility ID is added to a bucket that already contains another ID. 
+3. BFS: REACHABILITY AND SHORTEST PATH
+- Reachability: BFS uses a std::queue<int> object, a visited vector of bool type, and a distance vector. Buildings get added to the queue as they get dequeued.
+- Shortest path: Runs BFS from the starting node and saves information about each building's parent node when it gets added to the queue to calculate the path once the destination is found.
 
-- Capacity & Rejections: The hash table starts with 11 buckets and since linked lists can grow there is no fixed limit on how many IDs can be stored. An ID is only rejected if it has an invalid format or already exists in the table. Rejected IDs do not count as collisions. 
+4. Department Tree & Traversals
 
-Index = (sum(key[i] * 31^i)) % Capacity (where Capacity = 11) 
+- Representation: Each DepartmentNode object has a name, a parent pointer (DepartmentNode*), and a std::vector<DepartmentNode*> of children (in insertion order).
+- Traversals & Statistics:
+    - Preorder: Process the node then traverse children from left to right recursively. 
+    - Postorder: Process children recursively from left to right then process the node.
+    - Levelorder Traversal: Uses a std::queue<const DepartmentNode*> to visit nodes breadth first according to their levels.
+    - Statistics & Cleanup: Computes total number of nodes, number of leaf nodes (those which do not have any children), and height of the tree (max edges between root and leaf node). It also deletes all child nodes recursively during destructor as well as hash bucket chains upon leaving the node.
 
-2. CAMPUS GRAPH 
-
-- Representation: The campus graph uses an adjacency list that stores building names in a std::vector<std::string> and their connections in a std::vector<std::vector<int>>. Both buildings and their connections can grow as needed. 
-
-- Justification: This method saves memory by only storing connections that actually exist. It also keeps connections in the order they were added, making bfs traversals consistent each time the program runs.  
-
-3. DEPARTMENT TREE 
-
-- Representation: This department tree is set up so that each department keeps track of its parent and its child department using a vector of pointers 
-
-- Operations: The depth of each department is found by following its parent pointers until it reaches its root.  The destructors are also used to automatically clean up the dynamically allocated memory and stop memory leaks. 
-
-
-4.Main Classes and Modules 
-
--Facility: The structure that holds the ID, name, building spelling from building.txt, and the category for every facility record. 
-
--Hash table: This manages custom string hashing, separate chaining insertions, ID lookups, duplicate the key checks, and collisions. 
-
--Campus Graph: This handles building the vertices, undirected walkway edges, degree calculations, and the BFS reachability traversals. 
-
--Department Tree: The general tree structure supporting dynamic child pointers, parent depth calculations, 4-space indented display, and the preorder sequence traversals. 
-
--Data Loader: This handles the file loading for all of the four text files, parsing fields, and printing line by line warnings for rejected records. 
-
--Utils: The helper namespace for trimming whitespace, ascll uppercase conversion, and the facility ID format validation. 
-
--main.cpp: The point that handles optional command line arguments for test directories, coordinates file loading, and it also runs the interactive menu loop.
+5. REPORTS & MODULES
+- FacilityAnalytics (Facility.h / Facility.cpp): Does linear search for exact complete-name and complete-category match and accumulates category counts with one decimal percentage for cases when not empty.
+- CampusGraph::displayConnectivityReport(): Calculates degrees of all vertices, buildings with maximum degree, isolated buildings (degree=0), and calculates total number of connected components by performing several BFS traversals.
+- DataLoader & Utils: Supports sequential loading of files (buildings, connections, facilities, departments), Windows \r removal, comments removal, validation messages, and load reports.
+- main.cpp: Manages the loading process and executes 18 option Final menu with full line std::getline + std::stoi validation.
